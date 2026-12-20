@@ -7,7 +7,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "flight_cache.db"
+DEFAULT_DB_PATH = (
+    Path("/tmp/super_commuter_flight_cache.db")
+    if os.getenv("VERCEL")
+    else Path(__file__).resolve().parent.parent / "data" / "flight_cache.db"
+)
 
 
 class FlightCache:

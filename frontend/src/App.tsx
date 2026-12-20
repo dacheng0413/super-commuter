@@ -12,6 +12,7 @@ import { FlightCard } from "./components/FlightCard";
 import { SearchForm } from "./components/SearchForm";
 import { buildRoundTripBookingUrl } from "./airlineLinks";
 import { buildDynamicHotelLinks } from "./hotelLinks";
+import { searchCommuteChunked } from "./searchClient";
 import {
   formatShortDate,
   formatWeekOfMonday,
@@ -71,6 +72,7 @@ export default function App() {
   const [form, setForm] = useState<CommuteSearchRequest>(DEFAULT_FORM);
 
   const [loading, setLoading] = useState(false);
+  const [progressText, setProgressText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CommuteSearchResponse | null>(null);
 
@@ -81,6 +83,26 @@ export default function App() {
   const [selectedAirlines, setSelectedAirlines] = useState<string[]>([]);
   const [workCities, setWorkCities] = useState<string[]>([]);
   const [maxHotelPrice, setMaxHotelPrice] = useState("120");
+  const [serpApiKey, setSerpApiKey] = useState<string>(() => {
+    try {
+      return localStorage.getItem("super_commuter_serpapi_key") || "";
+    } catch {
+      return "";
+    }
+  });
+
+  const handleSerpApiKeyChange = (val: string) => {
+    setSerpApiKey(val);
+    try {
+      if (val.trim()) {
+        localStorage.setItem("super_commuter_serpapi_key", val.trim());
+      } else {
+        localStorage.removeItem("super_commuter_serpapi_key");
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -136,21 +158,17 @@ export default function App() {
       return;
     }
     setLoading(true);
+    setProgressText(null);
     setError(null);
 
     try {
-      const resp = await fetch("/api/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-
-      if (!resp.ok) {
-        const errBody = await resp.json().catch(() => ({}));
-        throw new Error(errBody.detail || `Request failed (${resp.status})`);
-      }
-
-      const data: CommuteSearchResponse = await resp.json();
+      const data = await searchCommuteChunked(
+        form,
+        serpApiKey,
+        (done, total) => {
+          setProgressText(t.searchingProgress(done, total));
+        }
+      );
       setResult(data);
       setActiveWeekIdx(0);
       setSelectedAirlines([]);
@@ -171,6 +189,7 @@ export default function App() {
       setError(err instanceof Error ? err.message : "Failed to fetch flights");
     } finally {
       setLoading(false);
+      setProgressText(null);
     }
   };
 
@@ -317,11 +336,14 @@ export default function App() {
           form={form}
           workCities={workCities}
           maxHotelPrice={maxHotelPrice}
+          serpApiKey={serpApiKey}
           loading={loading}
+          progressText={progressText}
           lang={lang}
           onFormChange={setForm}
           onWorkCitiesChange={setWorkCities}
           onMaxHotelPriceChange={setMaxHotelPrice}
+          onSerpApiKeyChange={handleSerpApiKeyChange}
           onSubmit={handleSearch}
         />
 

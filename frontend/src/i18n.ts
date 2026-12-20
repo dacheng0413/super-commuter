@@ -20,7 +20,12 @@ export const TRANSLATIONS = {
     returnWindow: "Return Departure Window",
     nonstopOnly: "Nonstop only",
     excludeBasic: "Exclude Basic Economy",
+    serpApiKeyLabel: "SerpApi Key (saved in your browser only)",
+    serpApiKeyPlaceholder: "Paste your SerpApi key (optional if set in local .env)",
+    getKeyLink: "Get free key",
     searching: "Searching...",
+    searchingProgress: (done: number, total: number) =>
+      `Searching ${done}/${total}...`,
     searchWeeks: (n: number) =>
       n === 1 ? "Search 1 Week" : `Search ${n} Weeks`,
     cacheStats: (cached: number, live: number) =>
@@ -80,7 +85,12 @@ export const TRANSLATIONS = {
     returnWindow: "返程起飞时间段",
     nonstopOnly: "仅限直飞",
     excludeBasic: "去掉 Basic 机票",
+    serpApiKeyLabel: "SerpApi Key（仅保存在你的浏览器本地）",
+    serpApiKeyPlaceholder: "填入你自己的 SerpApi Key（本地已配 .env 可留空）",
+    getKeyLink: "免费获取 Key",
     searching: "查询中...",
+    searchingProgress: (done: number, total: number) =>
+      `查询中 ${done}/${total}...`,
     searchWeeks: (n: number) => `查询未来 ${n} 周`,
     cacheStats: (cached: number, live: number) =>
       `命中缓存: ${cached} | 实时请求: ${live}`,

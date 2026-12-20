@@ -18,14 +18,14 @@
 - **Bilingual UI (`EN` / `中文`)**: Instant language toggle in the top-right corner.
 
 ### 2. Interactive Week-by-Week Flight Picker
-- **All-Weeks Overview Bar**: Click any week pill (`Wk 1`, `Wk 2`, ...) right above the flight cards to switch weeks and track your total multi-week flight spend at a glance.
+- **All-Weeks Overview Bar**: Click any week pill (`Week of Mar 1`, `Week of Mar 8`, ...) right above the flight cards to switch weeks and track your total multi-week flight spend at a glance.
 - **Split-Pane Layout**: Outbound flights on the left, Return flights on the right, showing **all matching flights** sorted by price so you can freely mix and match airlines.
 - **Instant Airline Filter**: Filter by preferred carriers (e.g., `Alaska`, `Delta`, `Southwest`, `United`) across all weeks with zero extra API calls.
 - **Direct Airline Booking Buttons**: Click **Book on \<Airline\>** (or **Book Round Trip** when both legs share the same airline) to jump straight to the carrier's website with your route and date pre-filled.
 - **Budget Stays / Motels**: Add one or more **Work Cities** (e.g., `Mountain View, CA`, `Sunnyvale, CA`) and a **Max Price / Night** to generate pre-filled lowest-price search links (Google Hotels, Booking.com, Priceline) matched to each week's stay dates.
 
-### 3. Local SQLite Caching
-- Powered by **SerpApi (Google Flights)** with a built-in SQLite cache (`CACHE_TTL_HOURS=24`) so re-checking dates, tweaking time windows, or filtering airlines reuses cached results without spending extra SerpApi quota.
+### 3. Local & Browser Caching
+- Powered by **SerpApi (Google Flights)** with both browser `localStorage` (24h) and backend SQLite caching so re-checking dates, tweaking time windows, or filtering airlines reuses cached results without spending extra SerpApi quota.
 
 ---
 
@@ -59,17 +59,30 @@ npm run dev
 
 Open http://localhost:5173 in your browser.
 
-> **Security Note**: Never commit `backend/.env` or your personal `SERPAPI_API_KEY` to GitHub. Each user sets their own key locally in `backend/.env`.
+---
+
+## Deploy Your Own on Vercel (Free)
+
+Don't want to run it locally — or want your own private instance? Deploy directly to your own free Vercel account:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdacheng0413%2Fsuper-commuter)
+
+1. Sign in to [Vercel](https://vercel.com) with GitHub (free Hobby plan).
+2. Import `dacheng0413/super-commuter` (or click the button above) and click **Deploy**.
+3. Optionally set `SERPAPI_API_KEY` in Vercel Project Settings → Environment Variables, or enter your key in the UI (stored only in your browser's `localStorage`, never logged or stored on the server).
+
+> **Security & Privacy Note**: Never commit `backend/.env` or your personal `SERPAPI_API_KEY` to GitHub. In BYOK mode, keys are sent over HTTPS solely to proxy your SerpApi query and are never persisted or logged by the backend. For maximum peace of mind, self-host locally or deploy to your own Vercel account.
 
 ---
 
 ## Roadmap
 
-- [x] FastAPI backend powered by SerpApi (Google Flights) with SQLite caching
+- [x] FastAPI backend powered by SerpApi (Google Flights) with SQLite & browser caching
 - [x] Date-range multi-week planner with RTO days filter & Exclude Basic Economy
 - [x] Split-pane weekly flight picker (all matching flights, instant airline filter, city-to-airport & multi-work-city chips)
 - [x] Direct airline booking buttons (one-way + same-airline round-trip) & budget hotel / motel links
 - [x] Pure English / Chinese (`EN` / `中文`) UI toggle
+- [x] One-click Vercel deployment support
 - [ ] Export selected multi-week itinerary (CSV / Calendar / booking checklist)
 - [ ] Scheduled price tracking & price-drop alerts
 

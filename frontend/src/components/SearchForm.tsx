@@ -1,5 +1,5 @@
 import React from "react";
-import { MapPin, Search } from "lucide-react";
+import { ExternalLink, KeyRound, MapPin, Search } from "lucide-react";
 import { Lang, TRANSLATIONS } from "../i18n";
 import { CommuteSearchRequest } from "../types";
 import { AirportTagInput } from "./AirportTagInput";
@@ -10,11 +10,14 @@ interface SearchFormProps {
   form: CommuteSearchRequest;
   workCities: string[];
   maxHotelPrice: string;
+  serpApiKey: string;
   loading: boolean;
+  progressText: string | null;
   lang: Lang;
   onFormChange: (next: CommuteSearchRequest) => void;
   onWorkCitiesChange: (next: string[]) => void;
   onMaxHotelPriceChange: (val: string) => void;
+  onSerpApiKeyChange: (val: string) => void;
   onSubmit: (e: React.FormEvent) => void;
 }
 
@@ -22,11 +25,14 @@ export const SearchForm: React.FC<SearchFormProps> = ({
   form,
   workCities,
   maxHotelPrice,
+  serpApiKey,
   loading,
+  progressText,
   lang,
   onFormChange,
   onWorkCitiesChange,
   onMaxHotelPriceChange,
+  onSerpApiKeyChange,
   onSubmit,
 }) => {
   const t = TRANSLATIONS[lang];
@@ -183,7 +189,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({
         </div>
       </div>
 
-      {/* Time ranges, Nonstop/Basic toggles & Search button */}
+      {/* Time ranges, Nonstop toggle & Search button */}
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -268,7 +274,9 @@ export const SearchForm: React.FC<SearchFormProps> = ({
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Search className="h-4 w-4" />
-            {loading ? t.searching : t.searchWeeks(estimatedWeeks)}
+            {loading
+              ? progressText || t.searching
+              : t.searchWeeks(estimatedWeeks)}
           </button>
         </div>
       </div>
@@ -301,6 +309,29 @@ export const SearchForm: React.FC<SearchFormProps> = ({
             className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
           />
         </div>
+      </div>
+
+      {/* BYOK SerpApi Key (stored in user's browser localStorage only) */}
+      <div className="mt-4 flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          <span>{t.serpApiKeyLabel}</span>
+          <a
+            href="https://serpapi.com/users/sign_up"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-0.5 font-semibold text-blue-600 hover:underline"
+          >
+            {t.getKeyLink} <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
+        <input
+          type="password"
+          value={serpApiKey}
+          onChange={(e) => onSerpApiKeyChange(e.target.value)}
+          placeholder={t.serpApiKeyPlaceholder}
+          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 sm:w-72"
+        />
       </div>
     </form>
   );
