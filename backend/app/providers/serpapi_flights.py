@@ -72,6 +72,7 @@ class SerpApiFlightsProvider:
         destinations: List[str],
         date: str,
         nonstop_only: bool,
+        exclude_basic: bool = False,
     ) -> List[FlightOption]:
         params = {
             "engine": "google_flights",
@@ -86,6 +87,9 @@ class SerpApiFlightsProvider:
         }
         if nonstop_only:
             params["stops"] = "1"
+        if exclude_basic:
+            params["travel_class"] = "1"
+            params["exclude_basic"] = "true"
 
         data = await self._fetch(client, params)
         raw_groups = (data.get("best_flights") or []) + (data.get("other_flights") or [])

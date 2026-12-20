@@ -56,6 +56,7 @@ const DEFAULT_FORM: CommuteSearchRequest = {
   destination_airports: ["SFO", "SJC"],
   rto_days: 3,
   nonstop_only: true,
+  exclude_basic: false,
 };
 
 export default function App() {
@@ -63,8 +64,6 @@ export default function App() {
   const t = TRANSLATIONS[lang];
 
   const [form, setForm] = useState<CommuteSearchRequest>(DEFAULT_FORM);
-  const [originInput, setOriginInput] = useState("LAX");
-  const [destInput, setDestInput] = useState("SFO, SJC");
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +74,7 @@ export default function App() {
     {}
   );
   const [selectedAirlines, setSelectedAirlines] = useState<string[]>([]);
-  const [workCity, setWorkCity] = useState("");
+  const [workCities, setWorkCities] = useState<string[]>([]);
   const [maxHotelPrice, setMaxHotelPrice] = useState("120");
 
   useEffect(() => {
@@ -120,29 +119,25 @@ export default function App() {
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (
+      form.origin_airports.length === 0 ||
+      form.destination_airports.length === 0
+    ) {
+      setError(
+        lang === "zh"
+          ? "请至少选择一个出发机场和一个到达机场。"
+          : "Please select at least one origin airport and one destination airport."
+      );
+      return;
+    }
     setLoading(true);
     setError(null);
-
-    const origin_airports = originInput
-      .split(",")
-      .map((s) => s.trim().toUpperCase())
-      .filter(Boolean);
-    const destination_airports = destInput
-      .split(",")
-      .map((s) => s.trim().toUpperCase())
-      .filter(Boolean);
-
-    const payload: CommuteSearchRequest = {
-      ...form,
-      origin_airports,
-      destination_airports,
-    };
 
     try {
       const resp = await fetch("/api/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(form),
       });
 
       if (!resp.ok) {
@@ -233,17 +228,22 @@ export default function App() {
     const n = Number(maxHotelPrice);
     return Number.isFinite(n) && n > 0 ? Math.floor(n) : null;
   })();
-  const activeHotelLinks = useMemo(() => {
+  const activeHotelGroups = useMemo(() => {
     if (!activePair) return [];
-    return buildDynamicHotelLinks(
-      workCity,
-      activeHotelAirport,
-      activePair.outbound_date,
-      activePair.return_date,
-      parsedMaxHotelPrice,
-      lang
-    );
-  }, [workCity, activeHotelAirport, activePair, parsedMaxHotelPrice, lang]);
+    const targets =
+      workCities.length > 0 ? workCities : [activeHotelAirport];
+    return targets.map((target) => ({
+      target,
+      links: buildDynamicHotelLinks(
+        workCities.length > 0 ? target : "",
+        activeHotelAirport,
+        activePair.outbound_date,
+        activePair.return_date,
+        parsedMaxHotelPrice,
+        lang
+      ),
+    }));
+  }, [workCities, activeHotelAirport, activePair, parsedMaxHotelPrice, lang]);
 
   const selectDayPair = (pair: DayPairOption) => {
     const outList = filterByAirline(pair.outbound_flights);
@@ -310,16 +310,12 @@ export default function App() {
       <main className="mx-auto mt-6 max-w-6xl space-y-5 px-4">
         <SearchForm
           form={form}
-          originInput={originInput}
-          destInput={destInput}
-          workCity={workCity}
+          workCities={workCities}
           maxHotelPrice={maxHotelPrice}
           loading={loading}
           lang={lang}
           onFormChange={setForm}
-          onOriginInputChange={setOriginInput}
-          onDestInputChange={setDestInput}
-          onWorkCityChange={setWorkCity}
+          onWorkCitiesChange={setWorkCities}
           onMaxHotelPriceChange={setMaxHotelPrice}
           onSubmit={handleSearch}
         />
@@ -586,35 +582,42 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Budget Stays / Motels Bar */}
+              {/* Budget Stays / Motels Bar (supports multiple Work Cities) */}
               <div className="border-t border-slate-200 bg-slate-50/50 px-5 py-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                    <Building2 className="h-4 w-4 text-slate-500" />
-                    <span>
-                      {t.budgetStays(
-                        workCity.trim() || activeHotelAirport,
-                        activePair.outbound_date,
-                        activePair.return_date,
-                        activePair.nights
-                      )}
-                    </span>
-                  </div>
+                <div className="space-y-3">
+                  {activeHotelGroups.map((group) => (
+                    <div
+                      key={group.target}
+                      className="flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                        <Building2 className="h-4 w-4 text-slate-500" />
+                        <span>
+                          {t.budgetStays(
+                            group.target,
+                            activePair.outbound_date,
+                            activePair.return_date,
+                            activePair.nights
+                          )}
+                        </span>
+                      </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    {activeHotelLinks.map((link) => (
-                      <a
-                        key={link.provider}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:text-blue-700"
-                      >
-                        {link.label}
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    ))}
-                  </div>
+                      <div className="flex flex-wrap gap-2">
+                        {group.links.map((link) => (
+                          <a
+                            key={`${group.target}-${link.provider}`}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:text-blue-700"
+                          >
+                            {link.label}
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
           </div>

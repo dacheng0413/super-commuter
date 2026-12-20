@@ -11,6 +11,7 @@ export interface CommuteSearchRequest {
   destination_airports: string[];
   rto_days: number | null;
   nonstop_only: boolean;
+  exclude_basic: boolean;
 }
 
 export interface FlightOption {

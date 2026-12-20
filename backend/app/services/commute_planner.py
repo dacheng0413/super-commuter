@@ -107,6 +107,7 @@ async def plan_commute(
                     req.destination_airports,
                     d_str,
                     req.nonstop_only,
+                    req.exclude_basic,
                 )
 
         async def fetch_ret(d_str: str) -> None:
@@ -117,6 +118,7 @@ async def plan_commute(
                     req.origin_airports,
                     d_str,
                     req.nonstop_only,
+                    req.exclude_basic,
                 )
 
         await asyncio.gather(

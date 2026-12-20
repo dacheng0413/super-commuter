@@ -2,36 +2,30 @@ import React from "react";
 import { MapPin, Search } from "lucide-react";
 import { Lang, TRANSLATIONS } from "../i18n";
 import { CommuteSearchRequest } from "../types";
+import { AirportTagInput } from "./AirportTagInput";
+import { CityTagInput } from "./CityTagInput";
 import { DateRangePicker } from "./DateRangePicker";
 
 interface SearchFormProps {
   form: CommuteSearchRequest;
-  originInput: string;
-  destInput: string;
-  workCity: string;
+  workCities: string[];
   maxHotelPrice: string;
   loading: boolean;
   lang: Lang;
   onFormChange: (next: CommuteSearchRequest) => void;
-  onOriginInputChange: (val: string) => void;
-  onDestInputChange: (val: string) => void;
-  onWorkCityChange: (val: string) => void;
+  onWorkCitiesChange: (next: string[]) => void;
   onMaxHotelPriceChange: (val: string) => void;
   onSubmit: (e: React.FormEvent) => void;
 }
 
 export const SearchForm: React.FC<SearchFormProps> = ({
   form,
-  originInput,
-  destInput,
-  workCity,
+  workCities,
   maxHotelPrice,
   loading,
   lang,
   onFormChange,
-  onOriginInputChange,
-  onDestInputChange,
-  onWorkCityChange,
+  onWorkCitiesChange,
   onMaxHotelPriceChange,
   onSubmit,
 }) => {
@@ -68,12 +62,12 @@ export const SearchForm: React.FC<SearchFormProps> = ({
           <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
             {t.originAirports}
           </label>
-          <input
-            type="text"
-            value={originInput}
-            onChange={(e) => onOriginInputChange(e.target.value)}
+          <AirportTagInput
+            value={form.origin_airports}
             placeholder={t.originPlaceholder}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            onChange={(origin_airports) =>
+              onFormChange({ ...form, origin_airports })
+            }
           />
         </div>
 
@@ -82,12 +76,12 @@ export const SearchForm: React.FC<SearchFormProps> = ({
           <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
             {t.destAirports}
           </label>
-          <input
-            type="text"
-            value={destInput}
-            onChange={(e) => onDestInputChange(e.target.value)}
+          <AirportTagInput
+            value={form.destination_airports}
             placeholder={t.destPlaceholder}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            onChange={(destination_airports) =>
+              onFormChange({ ...form, destination_airports })
+            }
           />
         </div>
 
@@ -189,7 +183,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({
         </div>
       </div>
 
-      {/* Time ranges, Nonstop toggle & Search button */}
+      {/* Time ranges, Nonstop/Basic toggles & Search button */}
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -241,7 +235,7 @@ export const SearchForm: React.FC<SearchFormProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col justify-end pb-2">
+        <div className="flex flex-col justify-end gap-2 pb-1">
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
             <input
               type="checkbox"
@@ -252,6 +246,18 @@ export const SearchForm: React.FC<SearchFormProps> = ({
               className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
             />
             {t.nonstopOnly}
+          </label>
+
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={form.exclude_basic}
+              onChange={(e) =>
+                onFormChange({ ...form, exclude_basic: e.target.checked })
+              }
+              className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            />
+            {t.excludeBasic}
           </label>
         </div>
 
@@ -267,19 +273,17 @@ export const SearchForm: React.FC<SearchFormProps> = ({
         </div>
       </div>
 
-      {/* Hotel Preferences: Work City + Max Price per night */}
+      {/* Hotel Preferences: Work Cities (multi-card) + Max Price per night */}
       <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-1 lg:col-span-2">
+        <div className="sm:col-span-1 lg:col-span-3">
           <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <MapPin className="h-3.5 w-3.5 text-slate-400" />
             {t.workCityLabel}
           </label>
-          <input
-            type="text"
-            value={workCity}
-            onChange={(e) => onWorkCityChange(e.target.value)}
+          <CityTagInput
+            value={workCities}
             placeholder={t.workCityPlaceholder}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            onChange={onWorkCitiesChange}
           />
         </div>
 

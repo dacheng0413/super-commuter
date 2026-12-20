@@ -36,6 +36,10 @@ class CommuteSearchRequest(BaseModel):
         description="Exact number of commute days (inclusive, e.g. 3 = Mon-Wed or Tue-Thu / 2 nights). None = any duration.",
     )
     nonstop_only: bool = Field(default=True)
+    exclude_basic: bool = Field(
+        default=False,
+        description="Exclude Basic Economy fares (passes travel_class=1 & exclude_basic=true to SerpApi)",
+    )
 
     @model_validator(mode="after")
     def validate_date_range(self) -> "CommuteSearchRequest":
