@@ -2,90 +2,77 @@
 
 > Super commuting is hard and exhausting — hoping this project helps super commuters in similar situations better plan their weekly commute to work.
 
-**Super Commuter** is a multi-week flight & budget stay planner built for people who regularly commute between cities (e.g., LAX ↔ Bay Area). Instead of manually searching week by week across multiple airports and airlines, configure your commuting rules once and review weeks of options in one place.
+**Super Commuter** is a multi-week flight & budget stay planner built for people who regularly commute between cities (e.g., LAX ↔ Bay Area). Powered by **SerpApi (Google Flights API)**, it lets you configure your commuting rules once and review weeks of one-way flight combinations and nearby budget stays in one place.
 
----
-
-## Why Super Commuter?
-
-Traditional flight search engines are designed for one-off vacations—not recurring weekly work commutes:
-- Searching 8–12 weeks ahead one trip at a time is tedious.
-- Mixing and matching **different airlines** for outbound vs. return is often cheaper and fits work schedules better, yet sometimes a **round-trip ticket** still beats two one-ways.
-- Commuters often have flexible airport choices on both ends (e.g., `LAX / BUR / SNA` ↔ `SFO / SJC / OAK`) and strict departure time windows.
-- Pairing each trip with an affordable nearby hotel or motel shouldn't require re-entering dates and locations every week.
+![Super Commuter UI](docs/screenshot.jpg)
 
 ---
 
 ## Core Features
 
 ### 1. Commute Search Configuration
-Configure your recurring commute once:
-- **Planning Horizon**: Next `X` weeks (default: **10 weeks**)
-- **Outbound Days**: Multi-select checkboxes (`Sun` – `Sat`)
-- **Return Days**: Multi-select checkboxes (`Sun` – `Sat`)
-- **Departure Time Windows**:
-  - Outbound departure time range (e.g., `06:00 – 09:30`)
-  - Return departure time range (e.g., `17:00 – 21:00`)
-- **Multi-Airport Support**:
-  - Multiple origin airports (e.g., `LAX`, `BUR`, `SNA`)
-  - Multiple destination airports (e.g., `SFO`, `SJC`, `OAK`)
-- **Nonstop Only**: Toggle to restrict results to direct flights only
+- **Date Range (`From` – `To`)**: Pick any date range and automatically calculate how many weeks it spans.
+- **Outbound & Return Days**: Multi-select checkboxes (`Sun` – `Sat`) for both directions.
+- **RTO Days Filter**: Filter exact trip length (e.g., `3d (2n)` keeps `Mon → Wed` and `Tue → Thu` while excluding `Tue → Wed` or `Mon → Thu`).
+- **Departure Time Windows**: Set preferred departure time ranges for outbound and return legs.
+- **Multi-Airport Support**: Search multiple origin airports (e.g., `LAX, BUR, SNA`) and destination airports (e.g., `SFO, SJC, OAK`) simultaneously.
+- **Nonstop Only**: Toggle to restrict results to direct flights only.
+- **Bilingual UI (`EN` / `中文`)**: Instant language toggle in the top-right corner.
 
 ### 2. Interactive Week-by-Week Flight Picker
-Review and build your schedule week by week with a clean split-pane layout:
+- **All-Weeks Overview Bar**: Click any week pill (`Wk 1`, `Wk 2`, ...) right above the flight cards to switch weeks and track your total multi-week flight spend at a glance.
+- **Split-Pane Layout**: Outbound flights on the left, Return flights on the right, showing **all matching flights** sorted by price so you can freely mix and match airlines.
+- **Instant Airline Filter**: Filter by preferred carriers (e.g., `Alaska`, `Delta`, `Southwest`, `United`) across all weeks with zero extra API calls.
+- **Direct Airline Booking Links**: Click **Book on \<Airline\>** to jump straight to the carrier's website with your route and date pre-filled (Alaska, Southwest, United, American, JetBlue, Frontier, Spirit; Delta routes cleanly via Google Flights handoff).
+- **Budget Stays / Motels**: Enter your **Work City** (e.g., `Mountain View, CA`) and **Max Price / Night** to generate pre-filled lowest-price search links (Google Hotels, Booking.com, Priceline) matched to each week's stay dates.
 
-```text
-┌────────────────────────────────────────────────────────────────────────────┐
-│  Week 1 of 10  |  Outbound: Mon, Jan 11   <--->   Return: Wed, Jan 13      │
-├─────────────────────────────────────┬──────────────────────────────────────┤  ┌───┐
-│  OUTBOUND (LAX/BUR -> SFO/SJC)      │  RETURN (SFO/SJC -> LAX/BUR)         │  │   │
-│                                     │                                      │  │ → │
-│  [•] Top 1: Alaska  07:10 -> 08:30  │  [•] Top 1: United  18:20 -> 19:45   │  │   │
-│      LAX -> SFO  | Nonstop | $79    │      SFO -> LAX  | Nonstop | $84     │  │ N │
-│                                     │                                      │  │ e │
-│  [ ] Top 2: SW      07:45 -> 09:05  │  [ ] Top 2: SW      19:00 -> 20:20   │  │ x │
-│      LAX -> SJC  | Nonstop | $89    │      SJC -> LAX  | Nonstop | $89     │  │ t │
-│                                     │                                      │  │   │
-│  [ ] Top 3: United  08:15 -> 09:40  │  [ ] Top 3: Delta   19:30 -> 20:55   │  │ W │
-│      LAX -> SFO  | Nonstop | $95    │      SFO -> LAX  | Nonstop | $92     │  │ k │
-├─────────────────────────────────────┴──────────────────────────────────────┤  └───┘
-│  💡 Round-Trip Deal: Alaska LAX <-> SFO (Mon–Wed) — $148 total (saves $15) │
-│  🏨 Budget Stays near SFO (Jan 11 – Jan 13, 2 nights):                     │
-│     [Google Hotels]  [Booking.com]  [Priceline]                            │
-└────────────────────────────────────────────────────────────────────────────┘
-```
-
-- **Top Header**: Clearly displays which outbound/return day & date combination you are viewing (with quick switches when multiple days are checked, e.g., `Mon–Wed` vs. `Tue–Thu`).
-- **Left Pane (Outbound) & Right Pane (Return)**: Shows the **Top 3** matching flight options on each side so you can freely pick and mix airlines.
-- **Smart Round-Trip Detection**: Automatically checks if a same-airline round-trip fare is cheaper than the selected one-way pair, and surfaces it as a highlighted option.
-- **Right-Side Navigation Arrow (`→`)**: Click the arrow on the right edge of the page to jump smoothly to the next week (and `←` for the previous week).
-
-### 3. Budget Hotel / Motel Quick Links
-- Automatically generates pre-filled search links (dates, arrival airport area, sorted by lowest price) for nearby motels and budget hotels matching each week's selected stay.
+### 3. Local SQLite Caching
+- Powered by **SerpApi (Google Flights)** with a built-in SQLite cache (`CACHE_TTL_HOURS=24`) so re-checking dates, tweaking time windows, or filtering airlines reuses cached results without spending extra SerpApi quota.
 
 ---
 
-## Planned Architecture
+## Quick Start (Local Development)
 
-1. **Query Engine (Backend / Script)**
-   - Splits multi-week searches into deduplicated **one-way queries** per selected day & airport group to minimize API calls.
-   - Runs targeted **round-trip price checks** to detect cheaper same-airline round-trip fares.
-   - Ranks flights by price and schedule fit, returning the **Top 3** options per leg.
-2. **Stay Link Generator**
-   - Maps destination airports (`SFO`, `SJC`, `OAK`, etc.) to nearby budget hotel zones and builds date-aware deep links.
-3. **Web Dashboard (Frontend)**
-   - Interactive search panel for commute preferences.
-   - Split-pane weekly view with `←` / `→` week navigation and multi-week total cost summary.
+### Prerequisites
+- Python 3.9+
+- Node.js 18+
+- A **SerpApi** API key (get one at https://serpapi.com)
+
+### 1. Backend (Python + FastAPI)
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# Configure your own SerpApi key (backend/.env is gitignored and never committed)
+cp .env.example .env
+# Open backend/.env and set: SERPAPI_API_KEY=your_real_key_here
+
+uvicorn app.main:app --reload --port 8000
+```
+
+### 2. Frontend (React + Vite)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 in your browser.
+
+> **Security Note**: Never commit `backend/.env` or your personal `SERPAPI_API_KEY` to GitHub. Each user sets their own key locally in `backend/.env`.
 
 ---
 
 ## Roadmap
 
-- [ ] Project scaffold & data schema for commute preferences and weekly flight results
-- [ ] Flight data provider integration (one-way + round-trip comparison)
-- [ ] Weekly split-pane UI (Top 3 outbound/return, round-trip badge, next-week arrow)
-- [ ] Airport-aware budget hotel / motel deep links
-- [ ] Multi-week summary & export (CSV / Calendar / booking checklist)
+- [x] FastAPI backend powered by SerpApi (Google Flights) with SQLite caching
+- [x] Date-range multi-week planner with RTO days filter
+- [x] Split-pane weekly flight picker (all matching flights, instant airline filter, `←`/`→` week navigation)
+- [x] Direct airline booking links & airport-aware budget hotel / motel links
+- [x] Pure English / Chinese (`EN` / `中文`) UI toggle
+- [ ] Export selected multi-week itinerary (CSV / Calendar / booking checklist)
 - [ ] Scheduled price tracking & price-drop alerts
 
 ---
