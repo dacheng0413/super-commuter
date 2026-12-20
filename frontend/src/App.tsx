@@ -12,7 +12,12 @@ import { FlightCard } from "./components/FlightCard";
 import { SearchForm } from "./components/SearchForm";
 import { buildRoundTripBookingUrl } from "./airlineLinks";
 import { buildDynamicHotelLinks } from "./hotelLinks";
-import { formatShortDate, Lang, TRANSLATIONS } from "./i18n";
+import {
+  formatShortDate,
+  formatWeekOfMonday,
+  Lang,
+  TRANSLATIONS,
+} from "./i18n";
 import {
   CommuteSearchRequest,
   CommuteSearchResponse,
@@ -354,7 +359,9 @@ export default function App() {
                         : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                   >
-                    <div className="font-bold">{t.wkShort(wk.week_number)}</div>
+                    <div className="font-bold">
+                      {formatWeekOfMonday(wk.week_start_date, lang)}
+                    </div>
                     <div className="opacity-85">
                       {total !== null ? `$${total}` : "—"}
                     </div>
@@ -413,7 +420,11 @@ export default function App() {
                     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-blue-600">
                       <Calendar className="h-3.5 w-3.5" />
                       <span>
-                        {t.weekOf(activeWeek.week_number, result.weeks.length)}
+                        {t.weekOf(
+                          formatWeekOfMonday(activeWeek.week_start_date, lang),
+                          activeWeek.week_number,
+                          result.weeks.length
+                        )}
                       </span>
                     </div>
                     <h2 className="mt-1 text-lg font-bold text-slate-900">

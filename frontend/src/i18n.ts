@@ -27,7 +27,8 @@ export const TRANSLATIONS = {
       `Cache: ${cached} | Live: ${live}`,
     airlines: "Airlines",
     allAirlines: (n: number) => `All (${n})`,
-    weekOf: (cur: number, total: number) => `Week ${cur} of ${total}`,
+    weekOf: (weekLabel: string, cur: number, total: number) =>
+      `${weekLabel} (${cur} of ${total})`,
     daysNights: (nights: number) =>
       `${nights + 1} days / ${nights} ${nights === 1 ? "night" : "nights"}`,
     selectedWeekTotal: "Selected Week Flight Total",
@@ -85,7 +86,8 @@ export const TRANSLATIONS = {
       `命中缓存: ${cached} | 实时请求: ${live}`,
     airlines: "航空公司",
     allAirlines: (n: number) => `全部 (${n})`,
-    weekOf: (cur: number, total: number) => `第 ${cur} / ${total} 周`,
+    weekOf: (weekLabel: string, cur: number, total: number) =>
+      `${weekLabel}（第 ${cur} / ${total} 周）`,
     daysNights: (nights: number) => `${nights + 1} 天 / ${nights} 晚`,
     selectedWeekTotal: "本周已选机票总价",
     fromPrice: (p: number) => `$${p} 起`,
@@ -129,4 +131,18 @@ export function formatShortDate(isoDate: string, lang: Lang): string {
     month: "short",
     day: "numeric",
   });
+}
+
+export function formatWeekOfMonday(weekStartSundayISO: string, lang: Lang): string {
+  const [y, m, d] = weekStartSundayISO.split("-").map(Number);
+  // week_start_date is Sunday -> Monday is +1 day
+  const monday = new Date(y, m - 1, d + 1);
+  if (lang === "zh") {
+    return `${monday.getMonth() + 1}月${monday.getDate()}日那周`;
+  }
+  const monStr = monday.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+  return `Week of ${monStr}`;
 }
